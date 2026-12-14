@@ -1,8 +1,8 @@
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/incident.dart';
 
-/// All Firestore access for the `incidents` collection (CRUD).
 class IncidentService {
   IncidentService({FirebaseFirestore? db})
       : _db = db ?? FirebaseFirestore.instance;
@@ -12,9 +12,18 @@ class IncidentService {
   CollectionReference<Map<String, dynamic>> get _col =>
       _db.collection('incidents');
 
-  // READ: live stream, newest first.
+  // Staff: all reports
   Stream<List<Incident>> watchAll() {
     return _col
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snap) => snap.docs.map(Incident.fromDoc).toList());
+  }
+
+  // Student: only own reports
+  Stream<List<Incident>> watchMine(String uid) {
+    return _col
+        .where('reporterId', isEqualTo: uid)
         .orderBy('createdAt', descending: true)
         .snapshots()
         .map((snap) => snap.docs.map(Incident.fromDoc).toList());
@@ -26,7 +35,6 @@ class IncidentService {
     return ref.id;
   }
 
-  // UPDATE: reporter edits text while the report is still "submitted".
   Future<void> updateDetails(
     String id, {
     required String title,
@@ -39,7 +47,6 @@ class IncidentService {
     });
   }
 
-  // UPDATE: staff changes status, appends to the history for the timeline.
   Future<void> updateStatus(
     String id, {
     required IncidentStatus status,
@@ -63,8 +70,6 @@ class IncidentService {
 
   Future<void> delete(String id) => _col.doc(id).delete();
 
-  /// Open reports in the same category and location, used for the
-  /// duplicate warning before submitting.
   Future<List<Incident>> findOpenDuplicates(
     IncidentCategory category,
     String location,
@@ -73,6 +78,7 @@ class IncidentService {
         .where('category', isEqualTo: category.name)
         .where('location', isEqualTo: location)
         .get();
+
     return snap.docs
         .map(Incident.fromDoc)
         .where((i) => i.status != IncidentStatus.resolved)

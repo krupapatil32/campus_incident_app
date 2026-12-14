@@ -36,9 +36,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _forgotPassword() async {
-    final error = Validators.aluEmail(_email.text);
+    final error = Validators.email(_email.text);
     if (error != null) {
-      showSnack(context, 'Enter your ALU email above first', error: true);
+      showSnack(context, 'Enter your email address above first', error: true);
       return;
     }
     final ok = await context.read<AuthProvider>().resetPassword(_email.text);
@@ -64,9 +64,9 @@ class _LoginScreenState extends State<LoginScreen> {
             TextFormField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
-              validator: Validators.aluEmail,
+              validator: Validators.email,
               decoration: const InputDecoration(
-                labelText: 'ALU email',
+                labelText: 'Email address',
                 prefixIcon: Icon(Icons.mail_outline),
               ),
             ),

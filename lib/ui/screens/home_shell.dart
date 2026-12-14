@@ -23,12 +23,20 @@ class _HomeShellState extends State<HomeShell> {
   late final IncidentProvider _incidents;
   int _index = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    _incidents = context.read<IncidentProvider>();
-    _incidents.listen();
-  }
+
+@override
+void initState() {
+  super.initState();
+
+  final auth = context.read<AuthProvider>();
+  _incidents = context.read<IncidentProvider>();
+
+  _incidents.listen(
+    uid: auth.user!.uid,
+    isStaff: auth.isStaff,
+  );
+}
+
 
   @override
   void dispose() {

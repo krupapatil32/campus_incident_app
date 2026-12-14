@@ -51,7 +51,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final auth = context.watch<AuthProvider>();
     return AuthScaffold(
       title: 'Create account',
-      subtitle: 'Use your ALU email. We will send a verification link.',
+      subtitle: 'Create your account using your email address.',
       child: Form(
         key: _formKey,
         child: Column(
@@ -70,9 +70,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             TextFormField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
-              validator: Validators.aluEmail,
+              validator: Validators.email,
               decoration: const InputDecoration(
-                labelText: 'ALU email',
+                labelText: 'Email address',
                 prefixIcon: Icon(Icons.mail_outline),
               ),
             ),

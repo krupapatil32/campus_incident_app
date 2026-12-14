@@ -1,18 +1,21 @@
+
 import 'package:campus_incident_app/core/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('Validators.aluEmail', () {
-    test('accepts ALU student and staff emails', () {
-      expect(Validators.aluEmail('jane@alustudent.com'), isNull);
-      expect(Validators.aluEmail('prof@alueducation.com'), isNull);
-      expect(Validators.aluEmail('staff@si.alueducation.com'), isNull);
+  group('Validators.email', () {
+    test('accepts valid email addresses', () {
+      expect(Validators.email('jane@alustudent.com'), isNull);
+      expect(Validators.email('prof@alueducation.com'), isNull);
+      expect(Validators.email('staff@si.alueducation.com'), isNull);
+      expect(Validators.email('jane@gmail.com'), isNull);
+      expect(Validators.email('student@college.edu'), isNull);
     });
 
-    test('rejects other domains and bad formats', () {
-      expect(Validators.aluEmail('jane@gmail.com'), isNotNull);
-      expect(Validators.aluEmail('not an email'), isNotNull);
-      expect(Validators.aluEmail(''), isNotNull);
+    test('rejects invalid email formats', () {
+      expect(Validators.email('not an email'), isNotNull);
+      expect(Validators.email(''), isNotNull);
+      expect(Validators.email('jane@'), isNotNull);
     });
   });
 

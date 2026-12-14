@@ -39,24 +39,31 @@ class IncidentProvider extends ChangeNotifier {
 
   /// Starts the realtime Firestore listener. Does not notify synchronously
   /// so it is safe to call from initState.
-  void listen() {
-    _sub?.cancel();
-    _loading = true;
-    _error = null;
-    _sub = _service.watchAll().listen(
-      (items) {
-        _all = items;
-        _loading = false;
-        _error = null;
-        notifyListeners();
-      },
-      onError: (Object _) {
-        _loading = false;
-        _error = 'Could not load reports. Check your connection.';
-        notifyListeners();
-      },
-    );
-  }
+  
+void listen({required String uid, required bool isStaff}) {
+  _sub?.cancel();
+  _loading = true;
+  _error = null;
+
+  final stream = isStaff
+      ? _service.watchAll()
+      : _service.watchMine(uid);
+
+  _sub = stream.listen(
+    (items) {
+      _all = items;
+      _loading = false;
+      _error = null;
+      notifyListeners();
+    },
+    onError: (Object error) {
+      _loading = false;
+      _error = 'Could not load reports: $error';
+      notifyListeners();
+    },
+  );
+}
+
 
   void stop() {
     _sub?.cancel();
